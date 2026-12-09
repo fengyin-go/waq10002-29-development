@@ -253,3 +253,54 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* ===== 巡检路线：批量登记廊道待办 ===== */
+.check-col { width: 44px; text-align: center; }
+.check-cell { text-align: center; }
+.check-cell input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
+.patrol-confirm-notice { margin: 10px 0; padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.6; border: 1px solid; }
+.patrol-confirm-notice.is-ok { background: #e9f3ec; border-color: #9cc7ab; color: #163e32; }
+.patrol-confirm-notice.is-error { background: #fdeceb; border-color: #f0b4ae; color: #b42318; }
+.patrol-batch-panel { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.patrol-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.patrol-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.patrol-card-head h3 { margin: 0; font-size: 16px; color: #192e27; }
+.patrol-count { font-size: 12px; color: var(--muted); }
+.batch-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.batch-period-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.batch-period-field input { width: 140px; font: inherit; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px 10px; }
+.batch-selection { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.batch-selected-count { font-size: 13px; color: #344e40; background: #e6ede7; border-radius: 999px; padding: 6px 12px; }
+.batch-message { margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px; line-height: 1.6; border: 1px solid; }
+.batch-message.is-ok { background: #e9f3ec; border-color: #9cc7ab; color: #163e32; }
+.batch-message.is-error { background: #fdeceb; border-color: #f0b4ae; color: #b42318; }
+.batch-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.cell-sub { color: var(--muted); font-size: 12px; }
+.text-muted { color: var(--muted); font-size: 12px; }
+.report-link { color: var(--brand); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; }
+.badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; line-height: 1.7; white-space: nowrap; }
+.badge-open { background: #fdf3e2; color: #8a5a12; border: 1px solid #ecd2a3; }
+.badge-done { background: #e9f3ec; color: #1d6b43; border: 1px solid #9cc7ab; }
+.badge-shared { background: #e8f0fb; color: #1f4e8c; border: 1px solid #b3cdf0; }
+.badge-unique { background: #f1ecf8; color: #5b3a8c; border: 1px solid #d3c2ea; }
+.batch-detail-row td { background: #fafbfc; }
+.batch-detail { padding: 6px 4px; }
+.batch-detail-title { margin: 0 0 8px; font-size: 13px; color: #344e40; }
+.batch-todo-list { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.batch-todo-list li { margin-bottom: 4px; break-inside: avoid; }
+.coverage-modal-body { width: min(720px, 100%); }
+.coverage-period { margin: 4px 0 12px; font-size: 13px; color: #344e40; }
+.coverage-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.coverage-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fcfdfc; }
+.coverage-item.is-satisfied { border-color: #9cc7ab; background: #f4f9f5; }
+.coverage-item.is-blocked { border-color: #f0b4ae; background: #fdf6f5; }
+.coverage-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.coverage-line { margin: 0; font-size: 13px; line-height: 1.7; color: #192e27; }
+.coverage-line.is-error { color: #b42318; }
+@media (max-width: 720px) {
+  .batch-todo-list { columns: 1; }
+  .batch-bar { align-items: stretch; }
+  .batch-selection { flex-direction: column; align-items: stretch; }
+  .batch-selection .btn { width: 100%; }
+}

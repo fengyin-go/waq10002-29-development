@@ -37,9 +37,14 @@
       <button class="btn ghost" data-testid="reset" type="button" @click="resetFilters">重置条件</button>
     </form>
 
+    <p v-if="patrolNotice" class="patrol-confirm-notice" :class="patrolNotice.ok ? 'is-ok' : 'is-error'" data-testid="patrol-confirm-message" role="status">
+      {{ patrolNotice.text }}
+    </p>
+
     <div class="table-scroll"><table class="data-table">
       <thead>
         <tr>
+          <th v-if="isPatrol" class="check-col">勾选</th>
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
           <th>当前状态</th>
           <th>可执行动作</th>
@@ -47,9 +52,27 @@
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
+          <td v-if="isPatrol" class="check-cell">
+            <input
+              type="checkbox"
+              :data-testid="`route-select-${String(row['登记编号'])}`"
+              :checked="isRouteSelected(Number(row.id))"
+              :aria-label="`勾选原路线 ${String(row['登记编号'])}`"
+              @change="onToggleRoute(row, $event)"
+            />
+          </td>
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
+            <button
+              v-if="isPatrol"
+              class="link"
+              type="button"
+              :data-testid="`coverage-${String(row['登记编号'])}`"
+              @click="openCoverage(row)"
+            >
+              覆盖依据
+            </button>
             <button
               v-for="action in meta.actions"
               :key="action"
@@ -63,12 +86,14 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="meta.fields.length + 2" class="empty-state">
+          <td :colspan="meta.fields.length + (isPatrol ? 3 : 2)" class="empty-state">
             暂无{{ meta.name }}数据，可先登记{{ meta.entity }}
           </td>
         </tr>
       </tbody>
     </table></div>
+
+    <PatrolBatchPanel v-if="isPatrol" ref="patrolPanelRef" />
 
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
@@ -88,7 +113,7 @@
 
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
-      <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
+      <span v-if="errorMessage" class="error-text" data-testid="workbench-error">{{ errorMessage }}</span>
     </footer>
   </section>
 </template>
@@ -98,15 +123,21 @@ import { computed, onMounted, ref } from 'vue'
 
 import {
   createEntry,
+  confirmPatrolRoute,
   downloadEntries,
   listEntries,
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
+import PatrolBatchPanel from './patrol/PatrolBatchPanel.vue'
+import { isRouteSelected, patrolSelection, toggleRouteSelection } from './patrol/patrol-selection'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const isPatrol = computed(() => meta.key === 'patrol')
+const patrolPanelRef = ref<InstanceType<typeof PatrolBatchPanel> | null>(null)
+const patrolNotice = ref<{ ok: boolean; text: string } | null>(null)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
@@ -165,9 +196,32 @@ async function submitCreate() {
   }
 }
 
+function onToggleRoute(row: EntryRow, event: Event) {
+  const checked = (event.target as HTMLInputElement).checked
+  toggleRouteSelection(Number(row.id), checked)
+}
+
+function openCoverage(row: EntryRow) {
+  patrolPanelRef.value?.openCoverage(row)
+}
+
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
+  patrolNotice.value = null
   try {
+    // 巡检路线的「确认记录」走覆盖依据校验：依据不足会被拦下并说明缺哪条廊道。
+    if (meta.key === 'patrol' && action === '确认记录') {
+      const result = await confirmPatrolRoute(Number(row.id), patrolSelection.period)
+      if (!result.ok) {
+        errorMessage.value = result.message
+        await patrolPanelRef.value?.reload()
+        return
+      }
+      patrolNotice.value = { ok: true, text: result.message }
+      await reload()
+      await patrolPanelRef.value?.reload()
+      return
+    }
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
     await reload()
